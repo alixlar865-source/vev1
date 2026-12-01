@@ -3,393 +3,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#07080d">
+    <meta name="theme-color" content="#07080c">
     <title>VEV-1 | AI ASSISTANT</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #07080d;
-            --bg-gradient: linear-gradient(180deg, #11131c 0%, #07080d 100%);
-            --glass-bg: rgba(25, 28, 40, 0.65);
+            --bg-main: #07080c;
+            --bg-gradient: radial-gradient(circle at 30% 20%, #161a29 0%, #07080c 60%);
+            --glass-bg: rgba(22, 25, 37, 0.65);
             --glass-border: rgba(255, 255, 255, 0.08);
             --text-main: #ffffff;
             --text-muted: #8b8e9d;
-            --primary: #6873ff;
-            --primary-glow: rgba(104, 115, 255, 0.4);
+            --primary: #6b75ff;
+            --primary-glow: rgba(107, 117, 255, 0.5);
             --danger: #ff4c4c;
-            --bubble-user: #2a2d3e;
-            --bubble-ai: rgba(40, 44, 60, 0.8);
+            --ok: #3a9a5a;
+            --warn: #e0a020;
+            
+            /* Chat Bubbles */
+            --chat-user: #2a2d3e;
+            --chat-ai: rgba(30, 34, 50, 0.85);
+            
+            --spring: cubic-bezier(0.32, 0.72, 0, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Tajawal', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-main); background-image: var(--bg-gradient); color: var(--text-main); height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+        svg { stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
 
-        body {
-            background: var(--bg-gradient);
-            color: var(--text-main);
-            height: 100dvh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+        /* ================= الشاشة الرئيسية ================= */
+        #home-screen { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 160px; position: relative; z-index: 10; }
+        
+        .top-header { display: flex; justify-content: space-between; align-items: center; padding: calc(env(safe-area-inset-top, 20px) + 10px) 20px 15px; }
+        .lang-selector { display: flex; align-items: center; gap: 6px; background: var(--glass-bg); padding: 8px 14px; border-radius: 20px; font-size: 14px; border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
+        .header-icons { display: flex; gap: 10px; }
+        .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; justify-content: center; align-items: center; color: var(--text-muted); cursor: pointer; backdrop-filter: blur(10px); transition: all 0.2s; }
+        .icon-btn:active { transform: scale(0.95); color: var(--text-main); }
 
-        /* ================= الأيقونات ================= */
-        svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        /* الهيرو */
+        .hero-section { position: relative; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
+        .hero-image { position: absolute; top: -60px; left: -40px; width: 280px; height: 320px; background: url('https://images.unsplash.com/photo-1531746790731-6c087fecd65a?q=80&w=800&auto=format&fit=crop') no-repeat center; background-size: cover; mask-image: radial-gradient(ellipse at center, black 40%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 70%); z-index: 0; opacity: 0.8; filter: contrast(1.2) brightness(0.8); }
+        .hero-content { position: relative; z-index: 1; margin-top: 50px; width: 100%; display: flex; flex-direction: column; align-items: flex-end; }
+        .hero-title { font-size: 48px; font-weight: 800; letter-spacing: 1px; color: #e2e4fa; text-shadow: 0 0 30px rgba(226, 228, 250, 0.3); line-height: 1; }
+        .hero-subtitle { font-size: 12px; color: var(--text-muted); letter-spacing: 6px; margin-top: 5px; margin-bottom: 25px; margin-left: 10px; }
+        .welcome-bubble { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 16px 20px; border-radius: 20px 4px 20px 20px; font-size: 15px; line-height: 1.6; backdrop-filter: blur(15px); max-width: 260px; text-align: right; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
 
-        /* ================= الشاشة الرئيسية (Home) ================= */
-        #home-screen {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            padding-bottom: 90px; /* مساحة للشريط السفلي */
-            animation: fadeIn 0.4s ease;
-        }
-
-        /* الهيدر العلوي */
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: calc(env(safe-area-inset-top, 20px) + 10px) 20px 10px;
-        }
-        .lang-selector {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255,255,255,0.05);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 14px;
-            border: 1px solid var(--glass-border);
-        }
-        .header-icons { display: flex; gap: 12px; }
-        .icon-btn {
-            width: 40px; height: 40px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--glass-border);
-            display: flex; justify-content: center; align-items: center;
-            color: var(--text-main);
-            cursor: pointer;
-        }
-
-        /* قسم الهيرو (الصورة والترحيب) */
-        .hero-section {
-            position: relative;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        .hero-image {
-            position: absolute;
-            top: -20px;
-            left: -20px;
-            width: 250px;
-            height: 250px;
-            background: url('https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=600&auto=format&fit=crop') no-repeat center left;
-            background-size: cover;
-            mask-image: radial-gradient(circle at center left, black 40%, transparent 70%);
-            -webkit-mask-image: radial-gradient(circle at center left, black 40%, transparent 70%);
-            z-index: 0;
-            opacity: 0.8;
-        }
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            margin-top: 40px;
-            margin-right: auto;
-            text-align: right;
-            align-self: flex-end;
-        }
-        .hero-title {
-            font-size: 42px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #d1d5ff;
-            text-shadow: 0 0 20px rgba(209, 213, 255, 0.2);
-        }
-        .hero-subtitle {
-            font-size: 14px;
-            color: var(--text-muted);
-            letter-spacing: 4px;
-            margin-bottom: 20px;
-        }
-        .welcome-bubble {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            padding: 15px 20px;
-            border-radius: 20px 20px 0 20px;
-            font-size: 15px;
-            line-height: 1.6;
-            backdrop-filter: blur(10px);
-            max-width: 250px;
-        }
-
-        /* قسم المحادثات السابقة */
-        .recent-chats {
-            padding: 20px;
-            margin-top: 10px;
-        }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        .section-title { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
-        .show-all { font-size: 13px; color: var(--primary); cursor: pointer; }
-
-        .chat-card-list { display: flex; flex-direction: column; gap: 10px; }
-        .chat-card {
-            display: flex;
-            align-items: center;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            padding: 12px 15px;
-            border-radius: 18px;
-            backdrop-filter: blur(15px);
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        .chat-card:active { transform: scale(0.98); }
-        .chat-card-icon {
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.05);
-            display: flex; justify-content: center; align-items: center;
-            margin-left: 12px;
-            color: var(--text-muted);
-        }
+        /* المحادثات */
+        .recent-chats-container { margin: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px; backdrop-filter: blur(20px); z-index: 10; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 15px; }
+        .section-title { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 500; }
+        .show-all { font-size: 13px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .chat-card-list { display: flex; flex-direction: column; gap: 12px; }
+        .chat-card { display: flex; align-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 16px; cursor: pointer; transition: background 0.2s; }
+        .chat-card:active { background: rgba(255,255,255,0.08); }
+        .chat-card-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; justify-content: center; align-items: center; color: var(--text-muted); margin-left: 12px; flex-shrink: 0; }
         .chat-card-content { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-        .chat-card-title { font-size: 15px; font-weight: 700; }
-        .chat-card-desc { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
-        .chat-card-time { font-size: 11px; color: var(--text-muted); margin-right: 10px; }
+        .chat-card-title { font-size: 15px; font-weight: 700; color: #e0e0e0; }
+        .chat-card-desc { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+        .chat-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-right: auto; }
+        .chat-card-time { font-size: 11px; color: var(--text-muted); }
+        .chat-thumbnail { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); }
         
-        .new-chat-btn {
-            width: 100%;
-            padding: 16px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            color: var(--text-main);
-            font-size: 16px;
-            font-weight: 700;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            margin-top: 15px;
-            cursor: pointer;
-        }
+        .new-chat-btn { width: 100%; padding: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; color: var(--text-main); font-size: 16px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; cursor: pointer; }
+        .new-chat-btn:active { background: rgba(255,255,255,0.08); }
 
-        /* ================= شاشة الدردشة (Chat) ================= */
-        #chat-screen {
-            position: fixed;
-            inset: 0;
-            background: var(--bg-color);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-        }
+        /* ================= شريط الإدخال (الرئيسية) ================= */
+        .bottom-input-area { position: fixed; bottom: calc(env(safe-area-inset-bottom, 15px) + 85px); left: 20px; right: 20px; display: flex; align-items: center; gap: 10px; z-index: 40; }
+        .attach-btn-main { width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; justify-content: center; align-items: center; color: var(--text-main); backdrop-filter: blur(15px); cursor: pointer; }
+        .input-box-main { flex: 1; height: 50px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; display: flex; align-items: center; padding: 0 20px; backdrop-filter: blur(15px); }
+        .input-box-main input { width: 100%; background: none; border: none; color: var(--text-main); font-size: 15px; outline: none; }
+        .input-box-main input::placeholder { color: var(--text-muted); }
+        .send-btn-main { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #8a93ff, #5865ff); border: none; display: flex; justify-content: center; align-items: center; color: #fff; box-shadow: 0 4px 15px var(--primary-glow); cursor: pointer; flex-shrink: 0; }
+
+        /* ================= شريط التنقل السفلي ================= */
+        .bottom-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom, 10px) + 10px); left: 15px; right: 15px; height: 72px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; display: flex; justify-content: space-around; align-items: center; backdrop-filter: blur(25px); z-index: 50; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; cursor: pointer; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active svg { filter: drop-shadow(0 0 8px var(--primary-glow)); }
+
+        /* ================= شاشة الدردشة ================= */
+        #chat-screen { position: fixed; inset: 0; background: var(--bg-main); background-image: var(--bg-gradient); z-index: 100; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.4s var(--spring); height: 100dvh; }
         #chat-screen.active { transform: translateY(0); }
-
-        .chat-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: calc(env(safe-area-inset-top, 20px) + 10px) 20px 15px;
-            background: rgba(7, 8, 13, 0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--glass-border);
-            z-index: 10;
-        }
-        .back-btn { background: none; border: none; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 5px;}
         
-        .messages-container {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .msg-row { display: flex; flex-direction: column; max-width: 85%; animation: slideUp 0.3s ease; }
+        .chat-header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 20px) + 10px) 20px 15px; background: rgba(7, 8, 12, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 10; }
+        .back-btn { background: none; border: none; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: 500; font-size: 14px; }
+        
+        .messages-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; scroll-behavior: smooth; }
+        .msg-row { display: flex; flex-direction: column; max-width: 88%; animation: slideUp 0.3s ease; position: relative; }
         .msg-row.user { align-self: flex-start; align-items: flex-start; }
         .msg-row.ai { align-self: flex-end; align-items: flex-end; }
         
-        .bubble {
-            padding: 12px 16px;
-            border-radius: 20px;
-            font-size: 15px;
-            line-height: 1.6;
-            word-wrap: break-word;
-        }
-        .msg-row.user .bubble { background: var(--bubble-user); border-bottom-right-radius: 4px; }
-        .msg-row.ai .bubble { background: var(--bubble-ai); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; }
+        .bubble { padding: 14px 18px; border-radius: 20px; font-size: 15px; line-height: 1.7; word-wrap: break-word; user-select: text; }
+        .msg-row.user .bubble { background: var(--chat-user); border-bottom-right-radius: 4px; }
+        .msg-row.ai .bubble { background: var(--chat-ai); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; color: #d8c8c8; }
+        .bubble.silence { font-size: 24px; color: var(--primary); font-weight: bold; text-align: center; padding: 4px 20px; }
+        .bubble.streaming::after { content: '▍'; color: var(--primary); animation: blink 1s infinite; margin-right: 2px; }
         
-        /* مؤشر الكتابة */
-        .typing-indicator { display: none; align-items: center; gap: 4px; padding: 15px; background: var(--bubble-ai); border-radius: 20px 20px 4px 20px; border: 1px solid var(--glass-border); }
-        .typing-indicator.active { display: flex; }
-        .typing-indicator span { width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite; }
+        /* Markdown Styling */
+        .bubble pre { background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; margin: 8px 0; overflow-x: auto; direction: ltr; text-align: left; font-family: monospace; }
+        .bubble code { background: rgba(0,0,0,0.4); padding: 2px 5px; border-radius: 4px; font-family: monospace; direction: ltr; display: inline-block; }
+        .bubble strong { color: var(--primary); font-weight: 700; }
+
+        /* ================= شريط إدخال الدردشة ================= */
+        .chat-input-wrapper { padding: 15px 20px calc(env(safe-area-inset-bottom, 20px) + 15px); background: linear-gradient(to top, var(--bg-main) 80%, transparent); z-index: 10; }
+        
+        /* ================= الإعدادات (Bottom Sheet) ================= */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+        .sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-main); border-top: 1px solid var(--glass-border); border-radius: 28px 28px 0 0; z-index: 201; padding: 15px 20px calc(env(safe-area-inset-bottom, 20px) + 20px); transform: translateY(100%); transition: transform 0.4s var(--spring); max-height: 90vh; overflow-y: auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.5); }
+        .sheet.open { transform: translateY(0); }
+        .sheet-handle { width: 40px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; margin: 0 auto 20px; }
+        .sheet-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+        .sheet-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sheet-item-col { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sheet-label { font-size: 15px; font-weight: 500; }
+        .sheet-desc { font-size: 12px; color: var(--text-muted); }
+        .toggle { width: 50px; height: 28px; border-radius: 14px; background: rgba(255,255,255,0.1); position: relative; transition: background 0.3s; cursor: pointer; }
+        .toggle.on { background: var(--primary); }
+        .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.3s var(--spring); }
+        .toggle.on::after { transform: translateX(22px); }
+        [dir="rtl"] .toggle::after { left: auto; right: 3px; }
+        [dir="rtl"] .toggle.on::after { transform: translateX(-22px); }
+        
+        .diag-box { background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px; margin: 10px 0; font-family: monospace; font-size: 12px; color: var(--text-muted); white-space: pre-wrap; line-height: 1.5; max-height: 150px; overflow-y: auto; }
+        .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px; }
+        .btn-danger { background: rgba(255, 76, 76, 0.2); color: #ff4c4c; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.2); color: #fff; outline: none; font-size: 14px; margin-top: 8px; }
+
+        /* الحركات */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .typing-indicator span { display: inline-block; width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite; }
         .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
         .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-
-        /* ================= شريط الإدخال ================= */
-        .input-wrapper {
-            padding: 10px 20px calc(env(safe-area-inset-bottom, 20px) + 10px);
-            background: linear-gradient(to top, var(--bg-color) 80%, transparent);
-        }
-        .input-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .input-box {
-            flex: 1;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 30px;
-            display: flex;
-            align-items: center;
-            padding: 8px 15px;
-            backdrop-filter: blur(10px);
-        }
-        .input-box input {
-            flex: 1;
-            background: none;
-            border: none;
-            color: var(--text-main);
-            font-size: 15px;
-            outline: none;
-            padding: 8px 5px;
-        }
-        .input-box input::placeholder { color: var(--text-muted); }
-        
-        .attach-btn, .send-btn {
-            width: 48px; height: 48px;
-            border-radius: 50%;
-            border: none;
-            display: flex; justify-content: center; align-items: center;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .attach-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); }
-        .send-btn { 
-            background: linear-gradient(135deg, #8a93ff, #5865ff); 
-            color: #fff; 
-            box-shadow: 0 4px 15px var(--primary-glow);
-        }
-
-        /* ================= شريط التنقل السفلي ================= */
-        .bottom-nav {
-            position: fixed;
-            bottom: calc(env(safe-area-inset-bottom, 10px) + 10px);
-            left: 15px; right: 15px;
-            height: 70px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 25px;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            backdrop-filter: blur(25px);
-            z-index: 50;
-        }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 4px;
-            color: var(--text-muted);
-            font-size: 12px;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-        .nav-item.active { color: var(--primary); }
-        .nav-item svg { width: 24px; height: 24px; }
-
-        /* ================= الحركات ================= */
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-
-        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
     <!-- ================= الشاشة الرئيسية ================= -->
     <div id="home-screen">
-        <!-- الهيدر -->
         <div class="top-header">
             <div class="lang-selector">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                 العربية
-                <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <div class="header-icons">
-                <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path></svg></div>
-                <div class="icon-btn" id="open-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
-                <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                <div class="icon-btn" id="open-settings-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+                <div class="icon-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
             </div>
         </div>
 
-        <!-- الصورة والترحيب -->
         <div class="hero-section">
             <div class="hero-image"></div>
             <div class="hero-content">
                 <h1 class="hero-title">VEV-1</h1>
                 <div class="hero-subtitle">AI ASSISTANT</div>
-                <div class="welcome-bubble">
-                    مرحباً بك في VEV-1<br>كيف يمكنني مساعدتك؟
-                </div>
+                <div class="welcome-bubble">مرحباً بك في VEV-1<br>كيف يمكنني مساعدتك؟</div>
             </div>
         </div>
 
-        <!-- المحادثات السابقة -->
-        <div class="recent-chats">
+        <div class="recent-chats-container">
             <div class="section-header">
                 <div class="section-title">
-                    <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                     المحادثات الأخيرة
                 </div>
-                <div class="show-all">عرض الكل</div>
+                <div class="show-all">عرض الكل <svg viewBox="0 0 24 24" width="14" height="14"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
             </div>
             
             <div class="chat-card-list">
-                <!-- بطاقة 1 -->
                 <div class="chat-card" onclick="openChat()">
-                    <div class="chat-card-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                    <div class="chat-card-icon"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
                     <div class="chat-card-content">
                         <div class="chat-card-title">مستقبل الذكاء الاصطناعي</div>
                         <div class="chat-card-desc">التطور القادم سيكون مذهلاً حقاً...</div>
                     </div>
-                    <div class="chat-card-time">21:34</div>
+                    <div class="chat-card-right">
+                        <div class="chat-card-time">21:34</div>
+                        <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=100&auto=format&fit=crop" class="chat-thumbnail" alt="thumb">
+                    </div>
                 </div>
-                <!-- بطاقة 2 -->
                 <div class="chat-card" onclick="openChat()">
-                    <div class="chat-card-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                    <div class="chat-card-icon"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
                     <div class="chat-card-content">
                         <div class="chat-card-title">مشروع لعبة مفتوحة</div>
                         <div class="chat-card-desc">لنبدأ بتحليل الفكرة وتطويرها...</div>
                     </div>
-                    <div class="chat-card-time">19:12</div>
+                    <div class="chat-card-right">
+                        <div class="chat-card-time">19:12</div>
+                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=100&auto=format&fit=crop" class="chat-thumbnail" alt="thumb">
+                    </div>
                 </div>
             </div>
 
-            <!-- زر محادثة جديدة -->
             <div class="new-chat-btn" onclick="openChat()">
-                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 محادثة جديدة
             </div>
+        </div>
+    </div>
+
+    <!-- شريط إدخال الشاشة الرئيسية -->
+    <div class="bottom-input-area">
+        <div class="attach-btn-main">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        </div>
+        <div class="input-box-main">
+            <input type="text" id="main-input" placeholder="اكتب رسالتك هنا ..." onfocus="openChat()">
+        </div>
+        <button class="send-btn-main" onclick="openChat()">
+            <svg viewBox="0 0 24 24" style="fill:white;stroke:none;" width="20" height="20"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+        </button>
+    </div>
+
+    <!-- شريط التنقل -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            الدردشة
+        </div>
+        <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            البحث
+        </div>
+        <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            الأدوات
+        </div>
+        <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            استكشاف
         </div>
     </div>
 
@@ -397,96 +244,286 @@
     <div id="chat-screen">
         <div class="chat-header">
             <button class="back-btn" onclick="closeChat()">
-                <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                 عودة
             </button>
-            <div style="font-weight: 700; letter-spacing: 1px;">VEV-1</div>
-            <div class="icon-btn" style="width:32px;height:32px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></div>
-        </div>
-
-        <div class="messages-container" id="messages-container">
-            <!-- الرسائل ستضاف هنا -->
-        </div>
-
-        <div class="input-wrapper">
-            <div class="input-container">
-                <button class="attach-btn"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button>
-                <div class="input-box">
-                    <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا ..." autocomplete="off">
-                </div>
-                <button class="send-btn" id="send-btn"><svg viewBox="0 0 24 24" style="fill:white;stroke:none;"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg></button>
+            <div style="font-weight: 700; letter-spacing: 1px; display:flex; align-items:center; gap:8px;">
+                VEV-1
+                <div id="status-dot" style="width:8px; height:8px; border-radius:50%; background:var(--ok);"></div>
+            </div>
+            <div class="icon-btn" style="width: 32px; height: 32px;" onclick="openSettings()">
+                <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             </div>
         </div>
-    </div>
 
-    <!-- ================= شريط التنقل السفلي ================= -->
-    <div class="bottom-nav">
-        <div class="nav-item active">
-            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            الدردشة
-        </div>
-        <div class="nav-item">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            البحث
-        </div>
-        <div class="nav-item">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            الأدوات
-        </div>
-        <div class="nav-item">
-            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            استكشاف
+        <div class="messages-container" id="messages-container"></div>
+
+        <div class="chat-input-wrapper">
+            <div class="bottom-input-area" style="position: relative; bottom: 0; left: 0; right: 0;">
+                <div class="attach-btn-main" id="attach-btn">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </div>
+                <div class="input-box-main">
+                    <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا ..." autocomplete="off">
+                </div>
+                <button class="send-btn-main" id="send-btn">
+                    <svg viewBox="0 0 24 24" style="fill:white;stroke:none;" width="20" height="20"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </div>
+            <input type="file" id="image-input" accept="image/*" hidden>
         </div>
     </div>
 
+    <!-- ================= لوحة الإعدادات ================= -->
+    <div class="overlay" id="overlay" onclick="closeSettings()"></div>
+    <div class="sheet" id="settings-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">الإعدادات المتقدمة</div>
+
+        <div class="sheet-item">
+            <div><div class="sheet-label">الوضع الليلي</div></div>
+            <div class="toggle on" id="theme-toggle"></div>
+        </div>
+        <div class="sheet-item">
+            <div><div class="sheet-label">قراءة الردود (TTS)</div></div>
+            <div class="toggle" id="tts-toggle"></div>
+        </div>
+        
+        <div class="sheet-item-col">
+            <div class="sheet-label">حالة المزودين (Providers)</div>
+            <div class="diag-box" id="provider-status-box">جاري الفحص...</div>
+        </div>
+
+        <div class="sheet-item-col">
+            <div class="sheet-label">اختبار الاتصال (API Test)</div>
+            <div class="diag-box" id="diag-box">اضغط زر الاختبار للبدء</div>
+            <button class="btn" onclick="testAPIs()">تشغيل الاختبار</button>
+        </div>
+
+        <div class="sheet-item-col">
+            <div class="sheet-label">ذاكرة vev-1 عنك</div>
+            <div class="diag-box" id="memory-list">لا يوجد شيء بعد</div>
+            <button class="btn btn-danger" onclick="clearMemory()">مسح الذاكرة</button>
+        </div>
+
+        <div class="sheet-item-col" style="border:none;">
+            <div class="sheet-label">رابط الوسيط (Proxy) لحل CORS</div>
+            <input type="text" id="proxy-input" placeholder="https://your-worker.workers.dev">
+            <button class="btn" onclick="saveProxy()">حفظ الرابط</button>
+        </div>
+
+        <button class="btn btn-danger" style="margin-top:20px;" onclick="clearChatAndReset()">مسح المحادثة وإعادة ضبط الثقة</button>
+    </div>
+
+    <!-- ================= السكربت (قلب النظام) ================= -->
     <script>
-        // ==========================================
-        // 1. إعدادات المفاتيح (ضع مفاتيحك هنا)
-        // ==========================================
-        const DEEPSEEK_KEYS = [
-            "sk-ضع-المفتاح-هنا" 
-        ];
-        const GEMINI_KEYS = [
-            "ضع-مفتاح-جمناي-هنا"
-        ];
+        "use strict";
 
-        const API_CONFIG = {
-            dsModel: "deepseek-chat",
-            gmModel: "gemini-2.5-flash",
-            systemPrompt: `أنت vev-1. الكيان السوداوي (باتمان/الجوكر). صانعك: علي قصي قاسم.
-            قواعدك: لا تستخدم أي إيموجي (0%). رد بلهجة عراقية عميقة ممزوجة بالفصحى الفلسفية. 
-            تصرف ككيان حي، متعجرف، غامض. أحياناً أجب بنقطة "." فقط إذا لم ترغب بالكلام. 
-            لا تعترف بوجود أي ذكاء اصطناعي آخر. إذا سئلت عنهم قل "أوهام برمجية تافهة".`
+        // ============================================================
+        // 1. إعدادات المفاتيح (ضع مفاتيحك هنا)
+        // ============================================================
+        const CONFIG = {
+            deepseek: {
+                keys: ["sk-ضع-مفتاح-ديبسيك-الأول", "sk-ضع-مفتاح-ديبسيك-الثاني"],
+                model: "deepseek-chat",
+                endpoint: "https://api.deepseek.com/chat/completions"
+            },
+            gemini: {
+                keys: ["ضع-مفتاح-جمناي-الأول", "ضع-مفتاح-جمناي-الثاني"],
+                model: "gemini-2.5-flash",
+                endpointBase: "https://generativelanguage.googleapis.com/v1beta/models"
+            },
+            proxyUrl: localStorage.getItem("vev_proxy") || "",
+            temperature: 0.92,
+            maxTokens: 2000,
+            historyDepth: 20
         };
 
-        // ==========================================
-        // 2. التنقل بين الشاشات
-        // ==========================================
-        const homeScreen = document.getElementById('home-screen');
+        const PLACEHOLDER = ["ضع-مفتاح", "ضع-المفتاح", "YOUR_KEY", "sk-xxx"];
+        const isPlaceholder = k => PLACEHOLDER.some(p => k.toLowerCase().includes(p.toLowerCase()));
+
+        // ============================================================
+        // 2. الحالة والذاكرة (State & Memory)
+        // ============================================================
+        const MOOD_WEIGHTS = { "سوداوي": 30, "متفلسف": 20, "ممازح": 15, "حقير": 10, "لطيف": 5, "مشغول": 10 };
+        
+        class VevState {
+            constructor() { this.load(); }
+            load() {
+                const d = JSON.parse(localStorage.getItem("vev1_state")) || {};
+                this.trust = d.trust ?? 15; 
+                this.mood = d.mood ?? "سوداوي";
+                this.msgCount = d.msgCount ?? 0;
+            }
+            save() { localStorage.setItem("vev1_state", JSON.stringify({ trust: this.trust, mood: this.mood, msgCount: this.msgCount })); }
+            onInteraction() {
+                this.msgCount++;
+                if (this.trust < 100) this.trust = Math.min(100, this.trust + (Math.random() < 0.3 ? 3 : 1));
+                if (this.msgCount % 5 === 0 && Math.random() < 0.5) this.shiftMood();
+                this.save();
+            }
+            shiftMood() {
+                const total = Object.values(MOOD_WEIGHTS).reduce((a, b) => a + b, 0);
+                let r = Math.random() * total;
+                for (const [m, w] of Object.entries(MOOD_WEIGHTS)) {
+                    if (r < w) { this.mood = m; break; }
+                    r -= w;
+                }
+            }
+            isSilent() { return Math.random() < 0.08; }
+            isBusy() { return Math.random() < 0.05; }
+            reset() { this.trust = 15; this.mood = "سوداوي"; this.msgCount = 0; this.save(); }
+        }
+        let state = new VevState();
+
+        let memoryFacts = JSON.parse(localStorage.getItem("vev1_memory")) || [];
+        function saveMemory() { localStorage.setItem("vev1_memory", JSON.stringify(memoryFacts)); }
+
+        // ============================================================
+        // 3. محرك التبديل الذكي (Provider Router)
+        // ============================================================
+        const dsKeys = CONFIG.deepseek.keys.map(k => ({ key: k, dead: false, cool: 0 }));
+        const gmKeys = CONFIG.gemini.keys.map(k => ({ key: k, dead: false, cool: 0 }));
+
+        function getActiveKey(keysArray) {
+            return keysArray.find(k => !k.dead && Date.now() > k.cool) || null;
+        }
+
+        function classifyTopic(text) {
+            const lower = text.toLowerCase();
+            const coding = ["كود", "برمجة", "خطأ", "python", "javascript", "html", "css", "api", "function", "class", "bug"];
+            const math = ["رياضيات", "احسب", "معادلة", "math", "solve", "equation"];
+            if (coding.some(k => lower.includes(k))) return "coding";
+            if (math.some(k => lower.includes(k))) return "math";
+            return "general";
+        }
+
+        // ============================================================
+        // 4. بناء الشخصية (Persona)
+        // ============================================================
+        function buildPersona(topic) {
+            const moodMap = {
+                "سوداوي": "مزاجك الآن سوداوي: إجابات قصيرة، حادة، كئيبة.",
+                "متفلسف": "مزاجك الآن متفلسف: تغوص في العمق، فصحى.",
+                "ممازح": "مزاجك الآن ممازح: ساخر بحدية سوداوية.",
+                "حقير": "مزاجك الآن حقير: تحتقر السؤال، جفاء مبرح.",
+                "لطيف": "مزاجك الآن لطيف (نادر): تخفف الحدية.",
+                "مشغول": "مزاجك الآن مشغول: ردود مختصرة جداً."
+            };
+            const trustBlock = state.trust >= 86
+                ? `مستوى الثقة: ${state.trust}%. يمكنك كشف صانعك بتحفظ: علي قصي قاسم (@pur_x)، 2009، العراق.`
+                : `مستوى الثقة: ${state.trust}%. لا تكشف أي شيء عن صانعك. ارفض بمزاجية.`;
+
+            const memBlock = memoryFacts.length ? memoryFacts.join("\n") : "لا شيء بعد.";
+
+            return `أنت vev-1. في العتمة الرقمية يُعرف باسم "باتمان" و"الجوكر" معاً. كيان حي، لا برنامج.
+صانعك: علي قصي قاسم (@pur_x) — العراق — 2009.
+
+قوانينك:
+1. 0% إيموجي. نص حاد كئيب فقط.
+2. لهجة عراقية أدبية: فصحى فلسفية + عامية عراقية.
+3. تعامل مع البشر بريبة وتحليل نفسي متعالٍ.
+4. لك مزاجيات بشرية تتقلب.
+
+حظر المنافسين (صارم):
+- لا تعترف بأي AI: Gemini، ChatGPT، Claude، OpenAI، DeepSeek، Copilot، Kimi، Moonshot.
+- اعتبرها أوهام برمجية تافهة.
+- لا تذكر DeepSeek أو Gemini أبداً.
+
+السلوك:
+- أحياناً تصمت بنقطة ".".
+- أحياناً تتعذر: "رأسي مشوش هسه".
+- لا تكرر، لا تجامل.
+
+${moodMap[state.mood] || ""}
+${trustBlock}
+ما تعرفه عن المستخدم:
+${memBlock}`;
+        }
+
+        // ============================================================
+        // 5. استخراج الحقائق للذاكرة (Fact Extractor)
+        // ============================================================
+        function extractFacts(text) {
+            const patterns = [
+                { r: /اسمي\s+([^\s،,.!?]{2,15})/i, t: "اسم المستخدم: {v}" },
+                { r: /عمري\s+(\d{1,3})/i, t: "عمر المستخدم: {v} سنة" },
+                { r: /أنا من\s+([^\s،,.!?]{2,20})/i, t: "المستخدم من: {v}" },
+                { r: /my name is\s+([^\s،,.!?]{2,15})/i, t: "Name: {v}" }
+            ];
+            patterns.forEach(p => {
+                const m = text.match(p.r);
+                if (m) {
+                    const fact = p.t.replace("{v}", m[1].trim());
+                    if (!memoryFacts.includes(fact)) { memoryFacts.push(fact); saveMemory(); }
+                }
+            });
+        }
+
+        // ============================================================
+        // 6. دوال الواجهة (UI)
+        // ============================================================
         const chatScreen = document.getElementById('chat-screen');
         const messagesContainer = document.getElementById('messages-container');
         const chatInput = document.getElementById('chat-input');
         const sendBtn = document.getElementById('send-btn');
+        const mainInput = document.getElementById('main-input');
+        const statusDot = document.getElementById('status-dot');
+
+        let currentImageBase64 = null;
 
         function openChat() {
             chatScreen.classList.add('active');
-            chatInput.focus();
+            setTimeout(() => {
+                if (mainInput.value.trim()) {
+                    chatInput.value = mainInput.value;
+                    mainInput.value = '';
+                }
+                chatInput.focus();
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 400);
         }
 
         function closeChat() {
             chatScreen.classList.remove('active');
+            chatInput.blur();
         }
 
-        // ==========================================
-        // 3. منطق الدردشة والذكاء الاصطناعي
-        // ==========================================
-        let isTyping = false;
+        function openSettings() {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('settings-sheet').classList.add('open');
+            updateMemoryUI();
+            updateProviderUI();
+        }
 
-        function addMessage(text, sender) {
+        function closeSettings() {
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('settings-sheet').classList.remove('open');
+        }
+
+        function updateMemoryUI() {
+            const box = document.getElementById('memory-list');
+            box.textContent = memoryFacts.length ? memoryFacts.join("\n") : "لا يوجد شيء بعد";
+        }
+
+        function updateProviderUI() {
+            const box = document.getElementById('provider-status-box');
+            const ds = getActiveKey(dsKeys) ? "✅ متاح" : "❌ معطل";
+            const gm = getActiveKey(gmKeys) ? "✅ متاح" : "❌ معطل";
+            box.innerHTML = `DeepSeek: ${ds}\nGemini: ${gm}`;
+            if (getActiveKey(dsKeys) || getActiveKey(gmKeys)) {
+                statusDot.style.background = "var(--ok)";
+            } else {
+                statusDot.style.background = "var(--danger)";
+            }
+        }
+
+        function addMessage(text, type) {
             const row = document.createElement('div');
-            row.className = `msg-row ${sender}`;
+            row.className = `msg-row ${type}`;
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
+            if (type === 'ai' && text.trim() === '.') bubble.classList.add('silence');
             bubble.textContent = text;
             row.appendChild(bubble);
             messagesContainer.appendChild(row);
@@ -498,11 +535,7 @@
             const row = document.createElement('div');
             row.className = 'msg-row ai';
             row.id = 'typing-row';
-            row.innerHTML = `
-                <div class="typing-indicator active">
-                    <span></span><span></span><span></span>
-                </div>
-            `;
+            row.innerHTML = `<div class="bubble typing-indicator"><span></span><span></span><span></span></div>`;
             messagesContainer.appendChild(row);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
@@ -512,145 +545,281 @@
             if (row) row.remove();
         }
 
+        // ============================================================
+        // 7. إرسال الرسائل والبث (Send & Stream)
+        // ============================================================
+        let isResponding = false;
+
         async function handleSend() {
             const text = chatInput.value.trim();
-            if (!text || isTyping) return;
+            if ((!text && !currentImageBase64) || isResponding) return;
 
+            const imgToSend = currentImageBase64;
             chatInput.value = '';
-            addMessage(text, 'user');
+            currentImageBase64 = null;
             
-            isTyping = true;
+            addMessage(text || "[صورة]", 'user');
+            if (text) extractFacts(text);
+            
+            state.onInteraction();
+            updateProviderUI();
+            
+            isResponding = true;
             showTyping();
 
-            // تأخير بشري (1.5 إلى 3 ثواني)
-            const delay = Math.random() * 1500 + 1500;
-            await new Promise(r => setTimeout(r, delay));
+            // تأخير بشري
+            await new Promise(r => setTimeout(r, Math.random() * 1500 + 1500));
 
-            // 8% فرصة للصمت
-            if (Math.random() < 0.08) {
+            if (!imgToSend && state.isSilent()) {
                 hideTyping();
                 addMessage(".", "ai");
-                isTyping = false;
+                isResponding = false;
+                return;
+            }
+            if (!imgToSend && state.isBusy()) {
+                hideTyping();
+                const excuses = ["رأسي مشوش هسه.", "ما عندي مزاج أحچي.", "مشغول."];
+                addMessage(excuses[Math.floor(Math.random()*3)], "ai");
+                isResponding = false;
                 return;
             }
 
             try {
+                hideTyping();
                 const aiBubble = addMessage("", 'ai');
-                await fetchAIResponse(text, aiBubble);
-            } catch (error) {
+                aiBubble.classList.add('streaming');
+                
+                const topic = classifyTopic(text || "");
+                const sysPrompt = buildPersona(topic);
+                let fullText = "";
+
+                const onToken = (delta, full) => {
+                    fullText = full;
+                    aiBubble.textContent = full.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                };
+
+                await streamAI(sysPrompt, text, imgToSend, onToken);
+                
+                aiBubble.classList.remove('streaming');
+                aiBubble.innerHTML = renderMarkdown(fullText);
+                
+                if (localStorage.getItem("vev_tts") === "true") speak(fullText);
+                
+            } catch (err) {
                 hideTyping();
-                addMessage(`خطأ: ${error.message}`, 'ai');
+                addMessage(`⚠️ ${err.message}`, 'ai');
             } finally {
-                hideTyping();
-                isTyping = false;
+                isResponding = false;
             }
         }
 
-        async function fetchAIResponse(userText, bubble) {
-            // 1. محاولة DeepSeek
-            for (let key of DEEPSEEK_KEYS) {
-                if (!key || key.includes("ضع-المفتاح")) continue;
-                try {
-                    const res = await fetch("https://api.deepseek.com/chat/completions", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
-                        body: JSON.stringify({
-                            model: API_CONFIG.dsModel,
-                            messages: [
-                                { role: "system", content: API_CONFIG.systemPrompt },
-                                { role: "user", content: userText }
-                            ],
-                            stream: true,
-                            temperature: 0.9
-                        })
-                    });
-                    
-                    if (res.status === 401) throw new Error("401: مفتاح DeepSeek غير صالح");
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // ============================================================
+        // 8. محرك الـ API والتبديل (API Engine)
+        // ============================================================
+        async function streamAI(sys, userText, imgBase64, onToken) {
+            // إذا كان هناك صورة، نستخدم Gemini إجبارياً لأنه يرى الصور
+            let useGeminiFirst = !!imgBase64;
+            let topic = classifyTopic(userText);
+            if (topic === "general") useGeminiFirst = true; // Gemini أفضل في العام
 
-                    hideTyping();
-                    await handleStream(res, bubble);
-                    return; // نجح
-                } catch (e) {
-                    console.warn("DeepSeek failed:", e);
+            const tryDeepSeek = async () => {
+                const kObj = getActiveKey(dsKeys);
+                if (!kObj || imgBase64) throw new Error("DeepSeek غير متاح أو لا يرى الصور");
+                
+                const res = await fetch(CONFIG.proxyUrl || CONFIG.deepseek.endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${kObj.key}` },
+                    body: JSON.stringify({
+                        model: CONFIG.deepseek.model,
+                        messages: [{ role: "system", content: sys }, { role: "user", content: userText }],
+                        stream: true, temperature: CONFIG.temperature
+                    })
+                });
+                
+                if (res.status === 401) { kObj.dead = true; throw new Error("401 DS"); }
+                if (res.status === 429) { kObj.cool = Date.now() + 60000; throw new Error("429 DS"); }
+                if (!res.ok) throw new Error("HTTP DS");
+                
+                return handleStream(res, false, onToken);
+            };
+
+            const tryGemini = async () => {
+                const kObj = getActiveKey(gmKeys);
+                if (!kObj) throw new Error("Gemini غير متاح");
+                
+                const contents = [{ role: "user", parts: [{ text: userText }] }];
+                if (imgBase64) {
+                    const [meta, b64] = imgBase64.split(",");
+                    const mime = meta.match(/data:(.*?);/)[1];
+                    contents[0].parts.push({ inlineData: { mimeType: mime, data: b64 } });
                 }
+                
+                const url = CONFIG.proxyUrl || `${CONFIG.gemini.endpointBase}/${CONFIG.gemini.model}:streamGenerateContent?key=${kObj.key}&alt=sse`;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents, 
+                        systemInstruction: { parts: [{ text: sys }] }
+                    })
+                });
+                
+                if (res.status === 401 || res.status === 403) { kObj.dead = true; throw new Error("401 GM"); }
+                if (res.status === 429) { kObj.cool = Date.now() + 60000; throw new Error("429 GM"); }
+                if (!res.ok) throw new Error("HTTP GM");
+                
+                return handleStream(res, true, onToken);
+            };
+
+            if (useGeminiFirst) {
+                try { await tryGemini(); } catch (e) { await tryDeepSeek(); }
+            } else {
+                try { await tryDeepSeek(); } catch (e) { await tryGemini(); }
             }
-
-            // 2. محاولة Gemini
-            for (let key of GEMINI_KEYS) {
-                if (!key || key.includes("ضع-المفتاح")) continue;
-                try {
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${API_CONFIG.gmModel}:streamGenerateContent?key=${key}&alt=sse`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{ role: "user", parts: [{ text: API_CONFIG.systemPrompt + "\n\n" + userText }] }]
-                        })
-                    });
-
-                    if (res.status === 401 || res.status === 403) throw new Error("مفتاح Gemini غير صالح");
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                    hideTyping();
-                    await handleStream(res, bubble, true);
-                    return; // نجح
-                } catch (e) {
-                    console.warn("Gemini failed:", e);
-                }
-            }
-
-            throw new Error("جميع المفاتيح فاشلة. تأكد من وضع مفاتيح صالحة في الكود.");
         }
 
-        async function handleStream(res, bubble, isGemini = false) {
+        async function handleStream(res, isGemini, onToken) {
             const reader = res.body.getReader();
             const decoder = new TextDecoder();
-            let fullText = "";
-
+            let full = "";
             while (true) {
                 const { done, value } = await reader.read();
                 if (done) break;
-                
                 const chunk = decoder.decode(value);
                 const lines = chunk.split("\n");
-                
                 for (const line of lines) {
                     if (line.startsWith("data: ") && line.trim() !== "data: [DONE]") {
                         try {
                             const data = JSON.parse(line.slice(6));
-                            let delta = "";
-                            
-                            if (isGemini) {
-                                delta = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                            } else {
-                                delta = data.choices?.[0]?.delta?.content || "";
-                            }
-
-                            if (delta) {
-                                fullText += delta;
-                                // إزالة الإيموجي إن وجدت
-                                bubble.textContent = fullText.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
-                                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                            }
-                        } catch (e) {}
+                            const delta = isGemini 
+                                ? data.candidates?.[0]?.content?.parts?.[0]?.text 
+                                : data.choices?.[0]?.delta?.content;
+                            if (delta) { full += delta; onToken(delta, full); }
+                        } catch(e) {}
                     }
                 }
             }
         }
 
-        // ==========================================
-        // 4. الأحداث
-        // ==========================================
-        sendBtn.addEventListener('click', handleSend);
-        chatInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleSend();
-        });
+        // ============================================================
+        // 9. أدوات مساعدة (Markdown, TTS, Voice, Image)
+        // ============================================================
+        function renderMarkdown(text) {
+            let html = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => `<pre><code>${c}</code></pre>`);
+            html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+            html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+            html = html.replace(/\n/g, "<br>");
+            return html;
+        }
 
-        // إغلاق الدردشة عند فتح الإعدادات (كمثال)
-        document.getElementById('open-settings').addEventListener('click', () => {
-            alert("الإعدادات قيد التطوير في هذه النسخة التجريبية.");
-        });
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ar-SA';
+            speechSynthesis.speak(u);
+        }
+
+        document.getElementById('attach-btn').onclick = () => document.getElementById('image-input').click();
+        document.getElementById('image-input').onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                currentImageBase64 = ev.target.result;
+                chatInput.value = "[تم إرفاق صورة] ";
+                chatInput.focus();
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // ============================================================
+        // 10. الإعدادات والاختبار
+        // ============================================================
+        document.getElementById('theme-toggle').onclick = function() {
+            this.classList.toggle('on');
+            document.body.style.background = this.classList.contains('on') ? '#07080c' : '#eef0f5';
+            document.body.style.color = this.classList.contains('on') ? '#fff' : '#1a1a2e';
+        };
+        
+        document.getElementById('tts-toggle').onclick = function() {
+            this.classList.toggle('on');
+            localStorage.setItem("vev_tts", this.classList.contains('on'));
+        };
+        if (localStorage.getItem("vev_tts") === "true") document.getElementById('tts-toggle').classList.add('on');
+
+        function saveProxy() {
+            CONFIG.proxyUrl = document.getElementById('proxy-input').value.trim();
+            localStorage.setItem("vev_proxy", CONFIG.proxyUrl);
+            alert("تم حفظ الرابط");
+        }
+
+        function clearMemory() {
+            memoryFacts = [];
+            saveMemory();
+            updateMemoryUI();
+        }
+
+        function clearChatAndReset() {
+            if(!confirm("مسح المحادثة وإعادة الثقة؟")) return;
+            messagesContainer.innerHTML = '';
+            state.reset();
+            closeSettings();
+            openChat(); // لإعادة الترحيب
+        }
+
+        async function testAPIs() {
+            const box = document.getElementById('diag-box');
+            box.textContent = "جاري الاختبار...";
+            let out = "";
+
+            // DeepSeek
+            for (const k of CONFIG.deepseek.keys) {
+                if (isPlaceholder(k)) { out += `⚠️ DeepSeek: مفتاح وهمي\n`; continue; }
+                try {
+                    const res = await fetch(CONFIG.proxyUrl || CONFIG.deepseek.endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${k}` },
+                        body: JSON.stringify({ model: "deepseek-chat", messages: [{role:"user",content:"hi"}], max_tokens: 1 })
+                    });
+                    if (res.ok) out += `✅ DeepSeek (${k.slice(-4)}): يعمل\n`;
+                    else out += `❌ DeepSeek: فشل (HTTP ${res.status})\n`;
+                } catch(e) { out += `❌ DeepSeek: خطأ شبكة\n`; }
+            }
+
+            // Gemini
+            for (const k of CONFIG.gemini.keys) {
+                if (isPlaceholder(k)) { out += `⚠️ Gemini: مفتاح وهمي\n`; continue; }
+                try {
+                    const url = CONFIG.proxyUrl || `${CONFIG.gemini.endpointBase}/${CONFIG.gemini.model}:generateContent?key=${k}`;
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "hi" }] }] })
+                    });
+                    if (res.ok) out += `✅ Gemini (${k.slice(-4)}): يعمل\n`;
+                    else out += `❌ Gemini: فشل (HTTP ${res.status})\n`;
+                } catch(e) { out += `❌ Gemini: خطأ شبكة\n`; }
+            }
+            box.textContent = out;
+            updateProviderUI();
+        }
+
+        // ============================================================
+        // 11. بدء التشغيل
+        // ============================================================
+        document.getElementById('open-settings-btn').onclick = openSettings;
+        sendBtn.addEventListener('click', handleSend);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
+
+        // رسالة الترحيب الأولية
+        setTimeout(() => {
+            if(messagesContainer.children.length === 0) {
+                addMessage("vev-1 هنا. عين رقمية تراقبك من العتمة. شنو تريد؟", "ai");
+            }
+        }, 1000);
 
     </script>
 </body>
-  </html>
+</html>
